@@ -78,8 +78,10 @@ func main() {
 	v1.RegisterRoutes(tasksHTTP.Routes()...)
 
 	server.RegisterAPIRouters(v1)
+
 	server.RegisterSwagger()
 	server.RegisterSwaggerDocs(docs.SwaggerInfo.ReadDoc())
+
 	if err := server.Run(ctx); err != nil {
 		logger.Error("server error", zap.Error(err))
 	}

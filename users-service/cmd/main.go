@@ -61,6 +61,7 @@ func main() {
 	v1.RegisterRoutes(usersHTTP.Routes()...)
 
 	server.RegisterAPIRouters(v1)
+
 	server.RegisterSwagger()
 	server.RegisterSwaggerDocs(docs.SwaggerInfo.ReadDoc())
 

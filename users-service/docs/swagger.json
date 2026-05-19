@@ -1,8 +1,13 @@
 {
     "swagger": "2.0",
     "info": {
-        "contact": {}
+        "description": "Sportsclub users service scheme",
+        "title": "Sportsclub App",
+        "contact": {},
+        "version": "1.0"
     },
+    "host": "127.0.0.1:5051",
+    "basePath": "/api/v1",
     "paths": {
         "/users": {
             "get": {
@@ -23,7 +28,7 @@
                     },
                     {
                         "type": "integer",
-                        "description": "Смещение старницы с пользователями",
+                        "description": "Смещение страницы с пользователями",
                         "name": "offset",
                         "in": "query"
                     }

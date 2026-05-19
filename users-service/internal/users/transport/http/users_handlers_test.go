@@ -16,8 +16,6 @@ import (
 	core_logger "github.com/qandoni/golang-sports-club/common/logger"
 )
 
-/* ---------------- MOCK ---------------- */
-
 type MockUsersService struct {
 	mock.Mock
 }
@@ -47,8 +45,6 @@ func (m *MockUsersService) PatchUser(ctx context.Context, id int, patch domain.U
 	return args.Get(0).(domain.User), args.Error(1)
 }
 
-/* ---------------- LOGGER FIX ---------------- */
-
 func testLogger(t *testing.T) *core_logger.Logger {
 	t.Helper()
 
@@ -70,8 +66,6 @@ func reqWithLogger(t *testing.T, r *http.Request) *http.Request {
 
 	return r.WithContext(ctx)
 }
-
-/* ---------------- CREATE USER ---------------- */
 
 func TestCreateUser_Success(t *testing.T) {
 	mockSvc := new(MockUsersService)
@@ -147,8 +141,6 @@ func TestCreateUser_ServiceError(t *testing.T) {
 	mockSvc.AssertExpectations(t)
 }
 
-/* ---------------- GET USER ---------------- */
-
 func TestGetUser_Success(t *testing.T) {
 	mockSvc := new(MockUsersService)
 	h := NewUsersHTTPHandler(mockSvc)
@@ -184,7 +176,6 @@ func TestGetUser_InvalidID(t *testing.T) {
 
 	rec := httptest.NewRecorder()
 
-	// IMPORTANT: id becomes 0
 	mockSvc.
 		On("GetUser", mock.Anything, 0).
 		Return(domain.User{}, errors.New("invalid id"))
@@ -194,8 +185,6 @@ func TestGetUser_InvalidID(t *testing.T) {
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	mockSvc.AssertExpectations(t)
 }
-
-/* ---------------- DELETE USER ---------------- */
 
 func TestDeleteUser_Success(t *testing.T) {
 	mockSvc := new(MockUsersService)
@@ -237,8 +226,6 @@ func TestDeleteUser_InvalidID(t *testing.T) {
 	mockSvc.AssertExpectations(t)
 }
 
-/* ---------------- GET USERS ---------------- */
-
 func TestGetUsers_Success(t *testing.T) {
 	mockSvc := new(MockUsersService)
 	h := NewUsersHTTPHandler(mockSvc)
@@ -277,8 +264,6 @@ func TestGetUsers_InvalidQuery(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	mockSvc.AssertNotCalled(t, "GetUsers")
 }
-
-/* ---------------- PATCH USER ---------------- */
 
 func TestPatchUser_Success(t *testing.T) {
 	mockSvc := new(MockUsersService)
@@ -330,9 +315,6 @@ func TestPatchUser_InvalidID(t *testing.T) {
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	mockSvc.AssertExpectations(t)
 }
-
-/* ---------------- HELPERS ---------------- */
-
 func ptr(s string) *string {
 	return &s
 }

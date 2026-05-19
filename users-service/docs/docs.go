@@ -34,7 +34,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "integer",
-                        "description": "Смещение старницы с пользователями",
+                        "description": "Смещение страницы с пользователями",
                         "name": "offset",
                         "in": "query"
                     }
@@ -393,12 +393,12 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "",
-	Host:             "",
-	BasePath:         "",
+	Version:          "1.0",
+	Host:             "127.0.0.1:5051",
+	BasePath:         "/api/v1",
 	Schemes:          []string{},
-	Title:            "",
-	Description:      "",
+	Title:            "Sportsclub App",
+	Description:      "Sportsclub users service scheme",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

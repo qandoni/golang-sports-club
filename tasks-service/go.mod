@@ -1,11 +1,10 @@
 module github.com/qandoni/golang-sports-club/tasks-service
 
-replace github.com/qandoni/golang-sports-club/common => ../common
 
 go 1.25.0
 
 require (
-	github.com/qandoni/golang-sports-club/common v0.0.0-00010101000000-000000000000
+	github.com/qandoni/golang-sports-club/common v1.0.0
 	github.com/stretchr/testify v1.11.1
 	go.uber.org/zap v1.28.0
 )

@@ -1,11 +1,9 @@
 module github.com/qandoni/golang-sports-club/users-service
 
-replace github.com/qandoni/golang-sports-club/common => ../common
-
 go 1.25.0
 
 require (
-	github.com/qandoni/golang-sports-club/common v0.0.0-00010101000000-000000000000
+	github.com/qandoni/golang-sports-club/common v1.0.0
 	github.com/stretchr/testify v1.11.1
 	go.uber.org/zap v1.28.0
 )
@@ -40,7 +38,6 @@ require (
 	github.com/kelseyhightower/envconfig v1.4.0 // indirect
 	github.com/leodido/go-urn v1.4.0 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
-	github.com/rogpeppe/go-internal v1.14.1 // indirect
 	github.com/stretchr/objx v0.5.2 // indirect
 	github.com/swaggo/swag v1.16.6
 	go.uber.org/multierr v1.11.0 // indirect
