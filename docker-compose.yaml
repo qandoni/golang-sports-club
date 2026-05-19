@@ -1,0 +1,126 @@
+services:
+  tasks-service:
+    build:
+      context: ${PROJECT_ROOT}              
+      dockerfile: ${PROJECT_ROOT}/tasks-service/cmd/Dockerfile
+    container_name: tasks-service
+    environment:
+      - HTTP_ADDR=:${TASKS_HTTP_PORT}
+      - HTTP_SHUTDOWN_TIMEOUT=${HTTP_SHUTDOWN_TIMEOUT}
+      - POSTGRES_HOST=tasks-postgres
+      - POSTGRES_USER=${TASKS_DB_USER}
+      - POSTGRES_PASSWORD=${TASKS_DB_PASSWORD}
+      - POSTGRES_DB=${TASKS_DB_NAME}
+      - POSTGRES_TIMEOUT=${POSTGRES_TIMEOUT}                 
+      - LOGGER_LEVEL=${LOGGER_LEVEL}
+      - TIME_ZONE=${TIME_ZONE}
+      - LOGGER_FOLDER=/app/out/logs
+      - USERS_SERVICE_BASE_URL=http://users-service:${USERS_HTTP_PORT}
+    volumes:
+      - ${PROJECT_ROOT}/out/logs/tasks:/app/out/logs
+    ports:
+      - "${TASKS_HTTP_PORT}:${TASKS_HTTP_PORT}"
+    restart: always
+
+  tasks-postgres:
+    image: postgres:18.3-bookworm
+    container_name: tasks-postgres
+    environment:
+      - POSTGRES_USER=${TASKS_DB_USER}
+      - POSTGRES_PASSWORD=${TASKS_DB_PASSWORD}
+      - POSTGRES_DB=${TASKS_DB_NAME}
+    volumes:
+      - ${PROJECT_ROOT}/out/pgdata/tasks:/var/lib/postgresql/
+    restart: always
+
+  tasks-migrate:
+    image: migrate/migrate:v4.19.1
+    container_name: tasks-migrate
+    volumes:
+      - ${PROJECT_ROOT}/tasks-service/migrations:/migrations
+    command:
+      - "-path=/migrations"
+      - "-database=postgres://${TASKS_DB_USER}:${TASKS_DB_PASSWORD}@tasks-postgres:5432/${TASKS_DB_NAME}?sslmode=disable"
+      - "up"
+    depends_on:
+      - tasks-postgres
+
+  tasks-db-forwarder:
+    image: alpine/socat:1.8.0.3
+    container_name: tasks-db-forwarder
+    command: TCP-LISTEN:5432,reuseaddr,fork TCP:tasks-postgres:5432
+    ports:
+      - "127.0.0.1:${TASKS_DB_PORT}:5432"
+    networks:
+      - default
+    depends_on:
+      - tasks-postgres
+
+  users-service:
+    build:
+      context: ${PROJECT_ROOT}
+      dockerfile: ${PROJECT_ROOT}/users-service/cmd/Dockerfile
+    container_name: users-service
+    environment:
+      - HTTP_ADDR=:${USERS_HTTP_PORT}
+      - HTTP_SHUTDOWN_TIMEOUT=${HTTP_SHUTDOWN_TIMEOUT}
+      - POSTGRES_HOST=users-postgres
+      - POSTGRES_USER=${USERS_DB_USER}
+      - POSTGRES_PASSWORD=${USERS_DB_PASSWORD}
+      - POSTGRES_DB=${USERS_DB_NAME}
+      - POSTGRES_TIMEOUT=10s
+      - LOGGER_LEVEL=${LOGGER_LEVEL}
+      - TIME_ZONE=${TIME_ZONE}
+      - LOGGER_FOLDER=/app/out/logs
+    volumes:
+      - ${PROJECT_ROOT}/out/logs/users:/app/out/logs
+    ports:
+      - "${USERS_HTTP_PORT}:${USERS_HTTP_PORT}"
+    restart: always
+
+  users-postgres:
+    image: postgres:18.3-bookworm
+    container_name: users-postgres
+    environment:
+      - POSTGRES_USER=${USERS_DB_USER}
+      - POSTGRES_PASSWORD=${USERS_DB_PASSWORD}
+      - POSTGRES_DB=${USERS_DB_NAME}
+    volumes:
+      - ${PROJECT_ROOT}/out/pgdata/users:/var/lib/postgresql/
+    restart: always
+
+  users-migrate:
+    image: migrate/migrate:v4.19.1
+    container_name: users-migrate
+    volumes:
+      - ${PROJECT_ROOT}/users-service/migrations:/migrations
+    command:
+      - "-path=/migrations"
+      - "-database=postgres://${USERS_DB_USER}:${USERS_DB_PASSWORD}@users-postgres:5432/${USERS_DB_NAME}?sslmode=disable"
+      - "up"
+    depends_on:
+      - users-postgres
+
+  users-db-forwarder:
+    image: alpine/socat:1.8.0.3
+    container_name: users-db-forwarder
+    command: TCP-LISTEN:5432,reuseaddr,fork TCP:users-postgres:5432
+    ports:
+      - "127.0.0.1:${USERS_DB_PORT}:5432"
+    networks:
+      - default
+    depends_on:
+      - users-postgres
+  
+  swagger:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM golang:1.25.0
+        RUN apt-get update && apt-get install -y git
+        RUN go install github.com/swaggo/swag/cmd/swag@v1.16.6
+        WORKDIR /code
+        ENTRYPOINT ["swag"]
+    volumes:
+      - .:/code
+    working_dir: /code
