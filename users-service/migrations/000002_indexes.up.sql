@@ -1,0 +1,1 @@
+CREATE INDEX idx_users_phone_number ON users.users (phone_number);
