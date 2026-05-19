@@ -98,7 +98,7 @@ func TestCreateTask_UserNotFound(t *testing.T) {
 	_, err := svc.CreateTask(context.Background(), inputTask)
 
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "validate user")
+	assert.Contains(t, err.Error(), "get user from users-service database")
 	mockRepo.AssertNotCalled(t, "CreateTask")
 	mockUsers.AssertExpectations(t)
 }

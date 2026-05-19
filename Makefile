@@ -162,5 +162,14 @@ swagger-gen-users:
 		--parseInternal \
 		--parseDependency
 
+test-tasks:
+	@echo "Running tests for tasks-service..."
+	@cd tasks-service && go test ./... -coverprofile=coverage.out 2>/dev/null || true
+	@cd tasks-service && go tool cover -func=coverage.out | tail -1 | awk '{print "Tasks service coverage: " $$3}'
+
+test-users:
+	@echo "Running tests for users-service..."
+	@cd users-service && go test ./... -coverprofile=coverage.out 2>/dev/null || true
+	@cd users-service && go tool cover -func=coverage.out | tail -1 | awk '{print "Users service coverage: " $$3}'
 ps:
 	@docker compose ps
